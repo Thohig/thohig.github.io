@@ -36,11 +36,23 @@
       font-size: 2rem;
       font-weight: 600;
     }
-    h1::before {
-      content: "";
+    /* The accent square is a hidden button that shows the About me section.
+       The padding gives it a larger tap area without changing how it looks. */
+    .square {
+      box-sizing: content-box;
       width: .45em;
       height: .45em;
+      padding: .3em;
+      margin: -.3em;
+      border: 0;
       background: var(--accent);
+      background-clip: content-box;
+      font: inherit;
+      cursor: pointer;
+    }
+    .square:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 0;
     }
     h2 {
       margin: 2rem 0 .5rem;
@@ -86,32 +98,6 @@
     p {
       margin: 0 0 1rem;
     }
-    summary {
-      list-style: none;
-      cursor: pointer;
-    }
-    summary::-webkit-details-marker {
-      display: none;
-    }
-    summary h2 {
-      display: flex;
-      align-items: center;
-      gap: .5rem;
-    }
-    /* Small accent triangle that turns down when the section is open. */
-    summary h2::before {
-      content: "";
-      border-left: .4em solid var(--accent);
-      border-top: .25em solid transparent;
-      border-bottom: .25em solid transparent;
-      transition: transform .2s;
-    }
-    details[open] summary h2::before {
-      transform: rotate(90deg);
-    }
-    summary:hover h2 {
-      color: var(--accent);
-    }
     .updated {
       display: block;
       font-size: .85rem;
@@ -121,9 +107,9 @@
 </head>
 <body>
   <main>
-  <h1>Thohig</h1>
-  <details>
-  <summary><h2>Om mig</h2></summary>
+  <h1><button class="square" type="button" aria-label="Om mig" aria-expanded="false" aria-controls="about"></button>Thohig</h1>
+  <section id="about" hidden>
+  <h2>Om mig</h2>
   <p>
     <a id="mail" href="#">Thohig</a> föddes i oktober 1962 ombord på en sovjetisk ubåt utanför Kuba, vilket förklarar
     den livslånga ovanan att svara på alla frågor med ”periskopdjup!”. Efter några år som
@@ -132,7 +118,7 @@
     i en Macintosh med Mac OS 9, där jag tar emot besökare via SSH. Knacka gärna, men torka
     av fötterna.
   </p>
-  </details>
+  </section>
   <h2>Projekt (aktiv utveckling)</h2>
   <ul id="active">
     <li>
@@ -175,6 +161,13 @@
   <ul id="archive" hidden></ul>
   </main>
   <script>
+    const square = document.querySelector(".square");
+    const about = document.getElementById("about");
+    square.addEventListener("click", () => {
+      about.hidden = !about.hidden;
+      square.setAttribute("aria-expanded", String(!about.hidden));
+    });
+
     // The address is put together only on click, so it never appears whole in the page.
     document.getElementById("mail").addEventListener("click", e => {
       e.preventDefault();
