@@ -178,6 +178,24 @@
     .term-screen a {
       color: #FFB38F;
     }
+    .tower {
+      margin: .25rem 0 0;
+      font: 12px/1.15 ui-monospace, Menlo, Monaco, "Courier New", monospace;
+      white-space: pre;
+    }
+    @media (min-width: 40rem) {
+      .tower {
+        font-size: 14px;
+      }
+    }
+    .tower.flash {
+      background: #3A3A3A;
+    }
+    .tower-status {
+      margin-bottom: .5rem;
+      font-size: 12px;
+      color: #BDBDBD;
+    }
     .term-line {
       display: flex;
     }
@@ -357,6 +375,309 @@
       "Ingen bugg är så stor att den inte får plats i en hiss som fastnat."
     ];
 
+    // "Tornet vila" in text form: the Tornet OS9 screensaver as an ASCII animation.
+    // Floors, lifts and incidents follow Thohig/tornet-os9 (src/huset.h, src/kort.c).
+    const tower = (() => {
+      const LABELS = ["TB", "P2", "P1", "E", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "T"];
+      const NAMES = ["Tornplan T-bana", "Garage", "Garage & lastkaj", "Entré", "Glada Tanden Tandvård",
+        "Pixel & Planka Spelstudio", "Rymdkakan Reklambyrå", "Kvarnström Advokater", "Guldbanken",
+        "Sky Lobby & Sky Café", "Kanal 97 FM", "Svettis Aerobic", "Modemkungen ISP", "Vovve Spa",
+        "Quasar Laboratorium", "Bostäder", "Bostäder", "Bostäder", "Takterrassen"];
+      const FLOORS = 19, LOBBY = 3, TOP = 18, NARROW = 11;
+      const DOGS = ["Fifi", "Pompe", "Trissan", "Sixten", "Bella", "Kajsa", "Lord Bubbel"];
+      const SNIFF = ["Nosar på en krukväxt", "Äter upp någons munk", "Gömmer sig bakom en papperskorg",
+        "Skäller på hissdörrarna", "Jagar sin egen svans", "Rullar sig på mattan", "Hälsar glatt på alla",
+        "Dricker ur någons kaffekopp"];
+      const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+      // Columns: 0-1 label, 3 gondola, 4 facade, 5-13 rooms, 14 wall, 15-19 shafts, 20 wall, 21 P, 22-29 sky.
+      const W = 30, SKY = 2;
+      const LIFTS = [
+        ["L1", 15, range(0, 8), "#C0392B", 2], ["L2", 16, range(0, 8), "#D35400", 2],
+        ["X1", 18, [0, 3, 9], "#D4A017", 4], ["X2", 19, [3, 9], "#B8860B", 4],
+        ["H1", 15, range(9, 18), "#008080", 2], ["H2", 16, range(9, 18), "#2A5DB0", 2],
+        ["V", 17, range(0, 18), "#9A9A9A", 1.5], ["P", 21, [0, 3, 9, 18], "#93379E", 1.2]
+      ].map(([name, col, stops, color, speed]) => ({ name, col, stops, color, speed }));
+      const C = { dim: "#555", wall: "#8A8A8A", lit: "#F5C542", off: "#4A4A4A", fire: "#FF7A3D", fire2: "#E8402A",
+        water: "#4FA3E0", rain: "#6C8EBF", star: "#BBB", sun: "#F5C542", green: "#5DAA68", dirt: "#4B3B2A",
+        alarm: "#FF4D4D", text: "#E6E6E6", gondola: "#CFCFCF", dog: "#C8955A" };
+      const rnd = n => Math.floor(Math.random() * n);
+      const pick = a => a[rnd(a.length)];
+      const label = f => LABELS[f];
+
+      let S, timer, pre, statusEl, done;
+
+      function windowsLit(f, hour) {
+        const h = hour % 24;
+        if (f === LOBBY || f === 9) return h >= 6 && h < 24 ? .9 : .3;
+        if (f >= 15 && f <= 17) return h < 8 ? .5 : h < 17 ? .2 : h < 23 ? .8 : .1;
+        return h >= 8 && h < 18 ? .85 : h >= 18 && h < 21 ? .3 : .05;
+      }
+
+      const INCIDENTS = {
+        fire() {
+          const f = 4 + rnd(14);
+          return { len: 16, f, msg: t => t < .3 ? `Brand på våning ${label(f)}` : t < .6 ? `Brand på våning ${label(f)} – brandkåren är på väg`
+            : `Brandkåren släcker på våning ${label(f)}`, end: "Branden är släckt" };
+        },
+        power: () => ({ len: 12, msg: t => t < .4 ? "Strömavbrott" : "Strömavbrott – reservgeneratorn driver varuhissen V",
+          end: "Strömmen är tillbaka" }),
+        storm() {
+          const ms = 20 + rnd(13);
+          return { len: 18, msg: () => `Storm – ${ms} m/s · svajläge: P parkerar i entrén`, end: "Det har mojnat" };
+        },
+        leak() {
+          const f = 5 + rnd(13);
+          return { len: 14, f, msg: () => `Vattenläcka på ${label(f)}`, end: "Läckan är tätad" };
+        },
+        cable() {
+          const lift = pick(S.lifts.filter(l => ["L1", "L2", "H1", "H2", "V"].includes(l.name)));
+          return { len: 12, lift, msg: t => t < .5 ? `Linbrott i ${lift.name} – nödbromsen tog` : `Hissteknikern lagar ${lift.name}`,
+            end: `${lift.name} går igen` };
+        },
+        pano: () => ({ len: 10, msg: () => "P sitter fast på fasaden", end: "P är loss" }),
+        gondola: () => ({ len: 12, msg: t => t < .5 ? "Fönsterputsaren sitter fast i gondolen" : "Vaktmästaren vevar upp gondolen för hand",
+          end: "Gondolen är uppe igen" }),
+        dog() {
+          const name = pick(DOGS);
+          return { len: 16, name, msg: () => `${name} är lös i huset – ${S.sniff}`, end: `Äntligen! ${name} är fångad` };
+        },
+        crash: () => ({ len: 12, msg: t => t < .4 ? "Hiss-O-Matic har kraschat" : "Hiss-O-Matic kör i nödläge",
+          end: "Hiss-O-Matic är omstartad" }),
+        tunnel: () => ({ len: 10, msg: () => "Tåget står i tunneln", end: "Tåget rullar igen" }),
+        party() {
+          const f = 4 + rnd(11);
+          return { len: 14, f, msg: () => `Firmafest hos ${NAMES[f]}`, end: "Festen är slut" };
+        }
+      };
+
+      function init() {
+        S = {
+          clock: 8 + Math.random() * 10,    // like Tornet vila: a random hour between 8 and 18
+          t: 0, incident: null, kind: "", since: 0, next: 4 + rnd(4), status: "", statusUntil: 0, flash: 0,
+          win: range(0, FLOORS - 1).map(() => range(0, 4).map(() => Math.random() < .5)),
+          cars: range(0, 1).map(() => range(0, 3).map(() => rnd(3))),
+          lifts: LIFTS.map(l => ({ ...l, pos: pick(l.stops), target: null, wait: Math.random() * 2 })),
+          gondola: { pos: 4 + rnd(14), target: 10 },
+          train: -6, helicopter: null, sniff: pick(SNIFF), dogPos: { f: 5, x: 2, dx: 1 }, follow: 0
+        };
+      }
+
+      function startIncident() {
+        S.kind = pick(Object.keys(INCIDENTS));
+        S.incident = INCIDENTS[S.kind]();
+        S.since = 0;
+        if (S.kind === "dog") S.dogPos = { f: 4 + rnd(11), x: rnd(9), dx: 1 };
+      }
+
+      function endIncident() {
+        S.status = S.incident.end;
+        S.statusUntil = S.t + 3;
+        S.incident = null;
+        S.kind = "";
+        S.next = 6 + rnd(8);
+      }
+
+      function moveLifts(dt) {
+        for (const l of S.lifts) {
+          const stuck = (S.kind === "cable" && S.incident.lift === l) || (S.kind === "pano" && l.name === "P");
+          const dead = S.kind === "power" && (l.name !== "V" || S.since < S.incident.len * .4);
+          if (stuck || dead) continue;
+          if (S.kind === "storm" && l.name === "P") l.target = LOBBY;
+          let speed = l.speed;
+          if (S.kind === "storm" && ["H1", "H2", "X1", "X2", "V"].includes(l.name)) speed /= 2;
+          if (S.kind === "crash") speed *= .4;
+          if (l.wait > 0) { l.wait -= dt; continue; }
+          if (l.target === null || l.pos === l.target) {
+            const night = S.clock % 24 < 6 || S.clock % 24 >= 22;
+            l.target = pick(l.stops.filter(s => s !== l.pos));
+            l.wait = (night ? 3 : 1) + Math.random() * 2;
+            continue;
+          }
+          const step = Math.sign(l.target - l.pos) * speed * dt;
+          l.pos = Math.abs(l.target - l.pos) <= Math.abs(step) ? l.target : l.pos + step;
+          if (l.pos === l.target) l.wait = 1 + Math.random() * 2;
+        }
+      }
+
+      function tick(dt) {
+        S.t += dt;
+        S.clock += dt / 12;                  // one real second is five minutes in the tower
+        if (S.clock >= 30) S.clock -= 24;    // the day runs from 06:00 to 06:00, as in Tornet
+        if (S.incident) {
+          S.since += dt;
+          if (S.since >= S.incident.len) endIncident();
+        } else if ((S.next -= dt) <= 0) startIncident();
+
+        const hour = S.clock;
+        for (let f = LOBBY; f < TOP; f++) {
+          const p = windowsLit(f, hour);
+          for (let i = 0; i < 5; i++) if (Math.random() < .03) S.win[f][i] = Math.random() < p;
+        }
+        moveLifts(dt);
+
+        // The window cleaner's gondola works the facade by day and parks on the roof at night.
+        const g = S.gondola, day = hour % 24 >= 8 && hour % 24 < 18;
+        if (!(S.kind === "gondola" && S.since < S.incident.len / 2)) {
+          const goal = day ? g.target : TOP;
+          if (Math.abs(goal - g.pos) < .05) { g.pos = goal; if (day && Math.random() < .01) g.target = 4 + rnd(14); }
+          else g.pos += Math.sign(goal - g.pos) * (S.kind === "gondola" ? .6 : .15) * dt;
+        }
+
+        if (S.kind !== "tunnel" && (S.train += dt * 6) > 16) S.train = -6 - rnd(30);
+        if (!S.helicopter && Math.random() < .004) S.helicopter = { x: W + 2 };
+        if (S.helicopter && (S.helicopter.x -= dt * 6) < -6) S.helicopter = null;
+        if (S.kind === "storm" && Math.random() < .04) S.flash = 2;
+        if (S.kind === "dog") {
+          const d = S.dogPos;
+          d.x += d.dx;
+          if (d.x < 0 || d.x > 8) { d.dx = -d.dx; d.x += 2 * d.dx; if (Math.random() < .3) d.f = 4 + rnd(11); }
+          if (Math.random() < .05) S.sniff = pick(SNIFF);
+        }
+        if ((S.follow -= dt) <= 0) {
+          S.follow = 5;
+          const l = pick(S.lifts);
+          S.director = `Regissören följer ${l.name} till ${label(l.target ?? l.pos)}`;
+        }
+      }
+
+      function frame() {
+        const grid = range(0, SKY + FLOORS).map(() => Array.from({ length: W }, () => [" ", null]));
+        const put = (row, col, ch, color) => { if (row >= 0 && row < grid.length && col >= 0 && col < W) grid[row][col] = [ch, color]; };
+        const rowOf = f => SKY + (TOP - f);
+        const hour = S.clock % 24, night = hour < 6 || hour >= 20;
+        const power = S.kind !== "power";
+        const storm = S.kind === "storm";
+
+        // Sky
+        if (storm) {
+          for (let c = 2; c < W; c++) if (Math.random() < .5) put(0, c, "~", C.wall);
+        } else if (night) {
+          for (const c of [2, 7, 12, 19, 24, 28]) put(c % 2, c, Math.random() < .1 ? "*" : "·", C.star);
+          put(0, 26, "(", C.star);
+        } else {
+          put(0, 26, "O", C.sun);
+        }
+        if (S.helicopter) [..."=H=-"].forEach((ch, i) => put(1, Math.round(S.helicopter.x) + i, ch, C.text));
+
+        for (let f = 0; f < FLOORS; f++) {
+          const r = rowOf(f), wide = f < NARROW;
+          [...label(f).padStart(2)].forEach((ch, i) => put(r, i, ch, C.dim));
+          put(r, 4, "│", C.wall);
+          put(r, 14, "│", C.wall);
+          put(r, wide ? 20 : 18, "│", C.wall);
+          for (const col of wide ? [15, 16, 17, 18, 19] : [15, 16, 17]) put(r, col, "┊", C.dim);
+          put(r, 21, "│", C.dim);
+          if (f < LOBBY) {
+            put(r, 3, "░", C.dirt);
+            for (let c = 22; c < W; c++) put(r, c, "░", C.dirt);
+          }
+          // Rooms
+          if (f === 0) {
+            for (let c = 5; c <= 13; c++) put(r, c, "═", C.dim);
+            [..."[■■■]"].forEach((ch, i) => { const c = 5 + Math.round(S.train) + i; if (c >= 5 && c <= 13) put(r, c, ch, "#3B6EA5"); });
+          } else if (f < LOBBY) {
+            S.cars[f - 1].forEach((k, i) => put(r, 6 + i * 3, "▄", ["#A05A5A", "#5A7FA0", "#8A8A5A"][k]));
+          } else if (f === TOP) {
+            for (let c = 5; c <= 13; c += 2) put(r, c, c % 4 === 1 ? "Y" : "·", C.green);
+          } else {
+            for (let i = 0; i < 5; i++) {
+              const c = 5 + i * 2;
+              let ch = S.win[f][i] && power ? "▪" : "▫", color = S.win[f][i] && power ? C.lit : C.off;
+              if (S.kind === "fire" && f === S.incident.f) [ch, color] = [Math.random() < .5 ? "▲" : "▴", Math.random() < .5 ? C.fire : C.fire2];
+              if (S.kind === "leak" && f <= S.incident.f && f > S.incident.f - 1 - S.since / 4) [ch, color] = ["≈", C.water];
+              if (S.kind === "party" && f === S.incident.f) color = pick([C.fire, C.water, C.green, C.lit, "#D06BD0"]);
+              put(r, c, ch, color);
+            }
+          }
+          if (S.kind === "dog" && f === S.dogPos.f) put(r, 5 + S.dogPos.x, "&", C.dog);
+        }
+
+        // Street level, with the gondola and the lifts on top
+        const street = SKY + FLOORS;
+        for (let c = 3; c < W; c++) put(street, c, "═", C.dim);
+        const g = S.gondola, stuckG = S.kind === "gondola" && S.since < S.incident.len / 2;
+        put(rowOf(Math.round(g.pos)), 3, stuckG && Math.floor(S.t * 3) % 2 ? "!" : "▄", stuckG ? C.alarm : C.gondola);
+        for (const l of S.lifts) {
+          const stuck = (S.kind === "cable" && S.incident.lift === l) || (S.kind === "pano" && l.name === "P");
+          const blink = (stuck || S.kind === "crash") && Math.floor(S.t * 3) % 2;
+          put(rowOf(Math.round(l.pos)), l.col, blink ? (stuck ? "!" : "?") : "█", blink ? C.alarm : l.color);
+        }
+
+        // Rain
+        if (storm) for (let r = 1; r < street; r++) for (let c = 0; c < W; c++) {
+          const free = grid[r][c][0] === " " && (c > 21 || r < SKY || (r >= SKY && TOP - (r - SKY) >= NARROW && c > 18));
+          if (free && Math.random() < .18) put(r, c, "/", C.rain);
+        }
+
+        const esc = ch => ch === "&" ? "&amp;" : ch === "<" ? "&lt;" : ch;
+        pre.innerHTML = grid.map(row => {
+          let html = "", color = undefined, run = "";
+          for (const [ch, c] of row) {
+            if (c !== color) {
+              if (run) html += color ? `<span style="color:${color}">${run}</span>` : run;
+              run = ""; color = c;
+            }
+            run += esc(ch);
+          }
+          return html + (color ? `<span style="color:${color}">${run}</span>` : run);
+        }).join("\n");
+        pre.classList.toggle("flash", S.flash-- > 0);
+
+        const hh = Math.floor(hour), mm = Math.floor((hour - hh) * 60);
+        const time = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+        const msg = S.incident ? S.incident.msg(S.since / S.incident.len) : S.t < S.statusUntil ? S.status : S.director;
+        statusEl.textContent = `Tornet vila · kl ${time}\n${msg ?? "Lugnt i Tornet"}\nq eller Esc avslutar`;
+      }
+
+      function start(container) {
+        init();
+        pre = document.createElement("pre");
+        pre.className = "tower";
+        statusEl = document.createElement("div");
+        statusEl.className = "tower-status";
+        container.append(pre, statusEl);
+        frame();
+        if (!calm) {
+          let last = performance.now();
+          timer = setInterval(() => {
+            const now = performance.now();
+            tick(Math.min((now - last) / 1000, .5));
+            last = now;
+            frame();
+          }, 125);
+        }
+        return new Promise(resolve => { done = resolve; });
+      }
+
+      function stop() {
+        if (!done) return;
+        clearInterval(timer);
+        pre.classList.remove("flash");
+        done();
+        done = null;
+      }
+
+      return { start, stop, get running() { return !!done; } };
+    })();
+
+    async function screensaver() {
+      print("Startar Tornet vila …");
+      // The screensaver takes the whole window; the earlier output comes back when it ends.
+      const earlier = [...termOut.children];
+      earlier.forEach(el => { el.hidden = true; });
+      const box = document.createElement("div");
+      termOut.append(box);
+      termPrompt.textContent = "";
+      const running = tower.start(box);
+      termScreen.scrollTop = 0;
+      await running;
+      earlier.forEach(el => { el.hidden = false; });
+      termPrompt.textContent = PROMPT;
+      print("Tornet OS9 kräver Mac OS 9.2.2 på en PowerPC-Mac, med 8 MB minne.");
+      print("Ladda ner: ", link("https://github.com/Thohig/tornet-os9/releases/latest", "github.com/Thohig/tornet-os9/releases"));
+      print("Närmaste släkting i webbläsaren: ", link("https://thohig.github.io/tornet/", "Tornet"));
+    }
+
     const COMMANDS = {
       help: () => print(
         "Kommandon:\n" +
@@ -364,6 +685,7 @@
         "  cat <projekt>   visa vad projektet är\n" +
         "  open <projekt>  starta projektet\n" +
         "  git <projekt>   öppna källkoden på GitHub\n" +
+        "  tornet          Tornet vila, skärmsläckaren från Tornet OS9\n" +
         "  mail            skicka e-post till Thohig\n" +
         "  whoami, uname, uptime, date, vibe, clear, exit"
       ),
@@ -385,6 +707,7 @@
         if (!arg) return print("open: vilket projekt? Prova: ls");
         const p = find(arg);
         if (!p) return print(`open: ${arg}: Ingen sådan fil eller katalog`);
+        if (p.id === "tornet-os9") return screensaver();
         if (!p.page) {
           print(`open: ${p.name} körs inte i webbläsaren. Källkoden finns här: `, link(p.source, p.source));
           return;
@@ -399,6 +722,7 @@
         print("Öppnar ", link(p.source, p.source));
         window.open(p.source, "_blank", "noopener");
       },
+      tornet: () => screensaver(),
       mail: () => {
         print("Öppnar ditt e-postprogram …");
         location.href = mailto();
@@ -430,6 +754,7 @@
       }
     };
     COMMANDS.logout = COMMANDS.exit;
+    COMMANDS.vila = COMMANDS.tornet;
     COMMANDS.dir = COMMANDS.ls;
     COMMANDS.more = COMMANDS.less = COMMANDS.cat;
 
@@ -473,7 +798,11 @@
     }
 
     termInput.addEventListener("keydown", async e => {
-      if (e.key === "Enter" && !busy) {
+      if (tower.running) {
+        // Any key ends the screensaver, like on the Mac.
+        e.preventDefault();
+        tower.stop();
+      } else if (e.key === "Enter" && !busy) {
         const line = termInput.value;
         termInput.value = "";
         busy = true;
@@ -505,8 +834,17 @@
       else termInput.focus();
     });
     term.querySelector(".term-close").addEventListener("click", () => term.close());
+    term.addEventListener("cancel", e => {
+      // Esc ends the screensaver first, and closes the window the next time.
+      if (tower.running) {
+        e.preventDefault();
+        tower.stop();
+      }
+    });
+    term.addEventListener("close", () => tower.stop());
     termScreen.addEventListener("click", () => {
-      if (!getSelection().toString()) termInput.focus();
+      if (tower.running) tower.stop();
+      else if (!getSelection().toString()) termInput.focus();
     });
 
     const active = document.getElementById("active");
