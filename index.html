@@ -289,6 +289,73 @@
       display: flex;
       gap: 8px;
     }
+    .vila-note {
+      margin: .5rem 0 0;
+      font-size: 11px;
+      color: #444;
+    }
+    /* When the screensaver ends: a Mac OS 9 alert saying the real thing needs Mac OS 9. */
+    .vila-alert {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #A4A4BE;
+      color: #000;
+      font: 13px/1.4 system-ui, -apple-system, sans-serif;
+      cursor: default;
+    }
+    .vila-alert[hidden] {
+      display: none;
+    }
+    .vila-alert-box {
+      box-sizing: border-box;
+      width: min(35rem, calc(100vw - 2rem));
+      padding: 1rem 1rem .85rem;
+      border: 1px solid #000;
+      background: #DDD;
+      box-shadow: inset 1px 1px #FFF, inset -1px -1px #888, 2px 2px 0 rgba(0, 0, 0, .35);
+    }
+    .vila-alert-body {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .vila-alert-body svg {
+      flex: none;
+    }
+    .vila-alert p {
+      margin: 0 0 .6rem;
+    }
+    .vila-alert-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: .5rem;
+      margin-top: .4rem;
+    }
+    .vila-alert-buttons a,
+    .vila-alert-buttons button {
+      padding: 2px 12px;
+      border: 1px solid #000;
+      border-radius: 4px;
+      background: #EEE;
+      box-shadow: inset 1px 1px #FFF, inset -1px -1px #999;
+      color: #000;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .vila-alert-buttons a:active,
+    .vila-alert-buttons button:active {
+      background: #888;
+    }
+    /* The default button, with the thick ring Mac OS draws round it. */
+    .vila-alert-buttons .vila-ok {
+      min-width: 4.5rem;
+      outline: 3px solid #000;
+      outline-offset: 1px;
+    }
     .vila-saver {
       display: flex;
       flex-direction: column;
@@ -394,10 +461,27 @@
         <p class="vila-logo">Mac OS</p>
         <p>Startar Tornet vila …</p>
         <div class="vila-bar"><span></span></div>
+        <p class="vila-note">Webbdemo – själva spelet kräver Mac OS 9</p>
       </div>
       <div class="vila-ext"></div>
     </div>
     <div class="vila-saver"></div>
+    <div class="vila-alert" hidden>
+      <div class="vila-alert-box" role="alertdialog" aria-labelledby="vila-alert-title" aria-describedby="vila-alert-text">
+        <div class="vila-alert-body">
+          <div class="vila-caution"></div>
+          <div>
+            <p id="vila-alert-title"><strong>Programmet ”Tornet OS9” kunde inte öppnas eftersom det kräver Mac OS 9.2.2 och en PowerPC-processor.</strong></p>
+            <p id="vila-alert-text">Det du just såg var en efterbildning av skärmsläckaren Tornet vila, gjord för webbläsaren.</p>
+          </div>
+        </div>
+        <div class="vila-alert-buttons">
+          <a href="https://github.com/Thohig/tornet-os9/releases/latest">Ladda ner för Mac OS 9</a>
+          <a href="https://thohig.github.io/tornet/">Spela Tornet i webbläsaren</a>
+          <button class="vila-ok" type="button">OK</button>
+        </div>
+      </div>
+    </div>
   </dialog>
   <script>
     const square = document.querySelector(".square");
@@ -962,6 +1046,8 @@
     const vilaBar = vila.querySelector(".vila-bar span");
     const vilaExt = vila.querySelector(".vila-ext");
     const vilaSaver = vila.querySelector(".vila-saver");
+    const vilaAlert = vila.querySelector(".vila-alert");
+    const vilaOk = vila.querySelector(".vila-ok");
     const touch = matchMedia("(hover: none)").matches;
 
     // Pixel pictures: one letter per pixel, each letter a colour, "." transparent.
@@ -975,6 +1061,10 @@
       "xbxssssssxbx", "xbxsxssxsxbx", "xbxssxxssxbx", "xbxxxxxxxxbx", "xbbbbbbbbbbx", "xbxxbbbbbbbx",
       "xbbbbbbbbbbx", "xxxxxxxxxxxx", "xbbbbbbbbbbx", "xxxxxxxxxxxx"];
     vilaHappy.innerHTML = pixels(HAPPY, { x: "#000", b: "#DDD9CC", s: "#B4C8E6", S: "#B4C8E6" }, 8);
+    const CAUTION = ["......kk......", ".....kyyk.....", ".....kyyk.....", "....kyyyyk....", "....kykkyk....",
+      "...kyykkyyk...", "...kyykkyyk...", "..kyyykkyyyk..", "..kyyykkyyyk..", ".kyyyyyyyyyyk.",
+      ".kyyyykkyyyyk.", "kyyyyykkyyyyyk", "kyyyyyyyyyyyyk", "kkkkkkkkkkkkkk"];
+    vila.querySelector(".vila-caution").innerHTML = pixels(CAUTION, { k: "#000", y: "#F5D442" }, 3);
     const EXTENSIONS = [
       [["...bb...", ".bbbbbb.", ".bbbbbb.", "bbbbbbb.", "bbbbbbb.", ".bbbbbb.", ".bb..bb.", "........"], { b: "#5A7FD0" }],
       [["...kk...", ".k.kk.k.", "..kkkk..", "kkk..kkk", "kkk..kkk", "..kkkk..", ".k.kk.k.", "...kk..."], { k: "#666" }],
@@ -985,7 +1075,8 @@
       [["...kk...", "..kyok..", "..koyk..", "..kyyk..", "..koyk..", "..kyok..", "..kyyk..", ".kkkkkk."], { k: "#222", y: "#F5C542", o: "#4A4A4A" }]
     ];
 
-    let vilaStage = "";   // "boot", "saver" or "" when closed
+    let vilaStage = "";   // "boot", "skip", "quit", "saver", "alert" or "" when closed
+    let vilaAlertReady = 0;
     let vilaArmed = false, vilaFrom = null, vilaSkip = () => {};
     const vilaPause = ms => new Promise(r => {
       const t = setTimeout(r, calm ? 0 : ms);
@@ -1018,14 +1109,30 @@
       await vilaBootUp();
       if (!vila.open) return;
       vilaBoot.hidden = true;
+      if (vilaStage === "quit") return vilaShowAlert();
       vilaStage = "saver";
       vilaArmed = false;
       vilaFrom = null;
       setTimeout(() => { vilaArmed = true; }, 1000);  // so the opening click does not end it at once
       const running = tower.start(vilaSaver, touch ? "Tryck för att väcka" : "Rör musen eller tryck på en tangent");
       await running;
-      if (vila.open) vila.close();
+      if (vila.open) vilaShowAlert();
     }
+
+    function vilaShowAlert() {
+      vilaStage = "alert";
+      vilaSaver.replaceChildren();
+      vilaAlert.hidden = false;
+      vilaAlertReady = performance.now() + 400;  // so the tap that woke the screen does not press a button
+      setTimeout(() => vilaOk.focus());  // after the waking click has moved focus to the dialog
+    }
+    vilaAlert.addEventListener("click", e => {
+      if (performance.now() < vilaAlertReady) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
+    vilaOk.addEventListener("click", () => vila.close());
 
     // Any key or click skips the start-up, and wakes the screen from the screensaver.
     function vilaWake() {
@@ -1038,11 +1145,26 @@
       }
     }
     vila.addEventListener("keydown", e => {
+      if (vilaStage === "alert") {
+        // Return presses the default button, as in Mac OS, unless another button has focus.
+        if (e.key === "Enter" && !e.target.closest("a, button")) vila.close();
+        return;
+      }
       if (e.key === "Escape") return;
       e.preventDefault();
       vilaWake();
     });
     vila.addEventListener("pointerdown", vilaWake);
+    // Esc during the start-up or the screensaver ends it with the alert; Esc at the alert closes.
+    vila.addEventListener("cancel", e => {
+      if (vilaStage === "alert") return;
+      e.preventDefault();
+      if (vilaStage === "saver") tower.stop();
+      else if (vilaStage === "boot") {
+        vilaStage = "quit";
+        vilaSkip();
+      }
+    });
     vila.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse" || vilaStage !== "saver" || !vilaArmed) return;
       vilaFrom ??= [e.clientX, e.clientY];
@@ -1054,6 +1176,7 @@
       tower.stop();
       vilaSaver.replaceChildren();
       vilaBoot.hidden = true;
+      vilaAlert.hidden = true;
     });
     document.querySelector(".vila-open").addEventListener("click", () => {
       vila.showModal();
