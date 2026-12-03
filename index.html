@@ -50,6 +50,20 @@
       font: inherit;
       cursor: pointer;
     }
+    /* A small wiggle on hover hints that the square can be clicked. */
+    .square:hover {
+      animation: wiggle .5s ease-in-out;
+    }
+    @keyframes wiggle {
+      25% { transform: rotate(15deg); }
+      50% { transform: rotate(-12deg); }
+      75% { transform: rotate(6deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .square:hover {
+        animation: none;
+      }
+    }
     .square:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 0;
