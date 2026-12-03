@@ -66,6 +66,9 @@
       text-decoration-color: var(--accent);
       text-decoration-thickness: 2px;
       text-underline-offset: 3px;
+      /* Draw the underline through descenders, so it doesn't break under letters like g. */
+      -webkit-text-decoration-skip: none;
+      text-decoration-skip-ink: none;
     }
     li > a:first-child,
     li > .name {
