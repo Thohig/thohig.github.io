@@ -100,8 +100,9 @@
     li > .name {
       font-weight: 600;
     }
-    /* SevenTTY's name opens the pretend terminal; it looks like the other links. */
-    .term-open {
+    /* Names that open something on the page (SevenTTY's terminal, Tornet OS9's
+       screensaver) are buttons that look like the other links. */
+    button.name {
       padding: 0;
       border: 0;
       background: none;
@@ -114,7 +115,7 @@
       text-underline-offset: 3px;
       text-decoration-skip-ink: none;
     }
-    .term-open:hover {
+    button.name:hover {
       color: var(--accent);
     }
 
@@ -210,6 +211,97 @@
       font: inherit;
       caret-color: var(--accent);
     }
+    /* Tornet vila across the whole window, opened from Tornet OS9's name:
+       the page fades to black, the Mac starts up, then the screensaver runs. */
+    .vila {
+      box-sizing: border-box;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: #000;
+      color: #E6E6E6;
+      overflow: hidden;
+      cursor: none;
+    }
+    .vila[open] {
+      display: grid;
+      place-items: center;
+      animation: vila-in .8s ease;
+    }
+    .vila::backdrop {
+      background: #000;
+      animation: vila-in .8s ease;
+    }
+    @keyframes vila-in {
+      from { opacity: 0; }
+    }
+    .vila-boot {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #A4A4BE;
+      color: #000;
+      font: 13px/1.4 system-ui, -apple-system, sans-serif;
+    }
+    .vila-boot[hidden],
+    .vila-boot > [hidden] {
+      display: none;
+    }
+    .vila-welcome {
+      padding: 1rem 2rem 1.25rem;
+      border: 1px solid #000;
+      background: #DDD;
+      box-shadow: inset 1px 1px #FFF, inset -1px -1px #888, 2px 2px 0 rgba(0, 0, 0, .35);
+      text-align: center;
+    }
+    .vila-welcome p {
+      margin: 0 0 .5rem;
+    }
+    .vila-logo {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -.02em;
+    }
+    .vila-bar {
+      width: 14rem;
+      height: 10px;
+      border: 1px solid #000;
+      background: #FFF;
+    }
+    .vila-bar span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: #5A5AB4;
+      transition: width .25s linear;
+    }
+    .vila-ext {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 8px;
+    }
+    .vila-saver {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .vila .tower {
+      font-size: min(3vh, 4.6vw);
+    }
+    .vila .tower-status {
+      margin: .75rem 0 0;
+      font: min(2vh, 3.2vw)/1.45 ui-monospace, Menlo, Monaco, "Courier New", monospace;
+      white-space: pre-wrap;
+      text-align: center;
+    }
     a:hover {
       color: var(--accent);
     }
@@ -271,7 +363,7 @@
       (<a href="https://github.com/Thohig/tornet">källkod</a>)
     </li>
     <li>
-      <span class="name">Tornet OS9</span>
+      <button class="name vila-open" type="button" aria-haspopup="dialog">Tornet OS9</button>
       – Tornet för Mac OS 9 på PowerPC, med en skärmsläckarversion
       (<a href="https://github.com/Thohig/tornet-os9">källkod</a>)
     </li>
@@ -293,6 +385,18 @@
       <div class="term-out"></div>
       <label class="term-line"><span class="term-prompt"></span><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Kommando"></label>
     </div>
+  </dialog>
+  <dialog class="vila" aria-label="Tornet vila – skärmsläckare">
+    <div class="vila-boot" hidden>
+      <div class="vila-happy"></div>
+      <div class="vila-welcome" hidden>
+        <p class="vila-logo">Mac OS</p>
+        <p>Startar Tornet vila …</p>
+        <div class="vila-bar"><span></span></div>
+      </div>
+      <div class="vila-ext"></div>
+    </div>
+    <div class="vila-saver"></div>
   </dialog>
   <script>
     const square = document.querySelector(".square");
@@ -404,7 +508,7 @@
       const pick = a => a[rnd(a.length)];
       const label = f => LABELS[f];
 
-      let S, timer, pre, statusEl, done;
+      let S, timer, pre, statusEl, done, hint;
 
       function windowsLit(f, hour) {
         const h = hour % 24;
@@ -626,10 +730,11 @@
         const hh = Math.floor(hour), mm = Math.floor((hour - hh) * 60);
         const time = `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
         const msg = S.incident ? S.incident.msg(S.since / S.incident.len) : S.t < S.statusUntil ? S.status : S.director;
-        statusEl.textContent = `Tornet vila · kl ${time}\n${msg ?? "Lugnt i Tornet"}\nq eller Esc avslutar`;
+        statusEl.textContent = `Tornet vila · kl ${time}\n${msg ?? "Lugnt i Tornet"}\n${hint}`;
       }
 
-      function start(container) {
+      function start(container, quit = "q eller Esc avslutar") {
+        hint = quit;
         init();
         pre = document.createElement("pre");
         pre.className = "tower";
@@ -845,6 +950,113 @@
     termScreen.addEventListener("click", () => {
       if (tower.running) tower.stop();
       else if (!getSelection().toString()) termInput.focus();
+    });
+
+    // Tornet OS9's name: the page fades to black, the Mac starts up with its
+    // extensions marching along the bottom, and Tornet vila takes the whole window.
+    const vila = document.querySelector(".vila");
+    const vilaBoot = vila.querySelector(".vila-boot");
+    const vilaHappy = vila.querySelector(".vila-happy");
+    const vilaWelcome = vila.querySelector(".vila-welcome");
+    const vilaBar = vila.querySelector(".vila-bar span");
+    const vilaExt = vila.querySelector(".vila-ext");
+    const vilaSaver = vila.querySelector(".vila-saver");
+    const touch = matchMedia("(hover: none)").matches;
+
+    // Pixel pictures: one letter per pixel, each letter a colour, "." transparent.
+    function pixels(rows, colors, size) {
+      const rects = rows.flatMap((row, y) => [...row].map((ch, x) => colors[ch]
+        ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${colors[ch]}"/>` : "")).join("");
+      const w = rows[0].length, h = rows.length;
+      return `<svg viewBox="0 0 ${w} ${h}" width="${w * size}" height="${h * size}" shape-rendering="crispEdges" aria-hidden="true">${rects}</svg>`;
+    }
+    const HAPPY = ["xxxxxxxxxxxx", "xbbbbbbbbbbx", "xbxxxxxxxxbx", "xbxsssssSxbx", "xbxsxssxsxbx",
+      "xbxssssssxbx", "xbxsxssxsxbx", "xbxssxxssxbx", "xbxxxxxxxxbx", "xbbbbbbbbbbx", "xbxxbbbbbbbx",
+      "xbbbbbbbbbbx", "xxxxxxxxxxxx", "xbbbbbbbbbbx", "xxxxxxxxxxxx"];
+    vilaHappy.innerHTML = pixels(HAPPY, { x: "#000", b: "#DDD9CC", s: "#B4C8E6", S: "#B4C8E6" }, 8);
+    const EXTENSIONS = [
+      [["...bb...", ".bbbbbb.", ".bbbbbb.", "bbbbbbb.", "bbbbbbb.", ".bbbbbb.", ".bb..bb.", "........"], { b: "#5A7FD0" }],
+      [["...kk...", ".k.kk.k.", "..kkkk..", "kkk..kkk", "kkk..kkk", "..kkkk..", ".k.kk.k.", "...kk..."], { k: "#666" }],
+      [["....k...", "...kk..k", "kkkkk.k.", "kkkkk..k", "kkkkk.k.", "...kk..k", "....k...", "........"], { k: "#222" }],
+      [["..wwww..", ".wkwwkw.", "wwwkkwww", "wkwwwwkw", "wwkwwkww", "wwwkkwww", ".wkwwkw.", "..wwww.."], { w: "#7FB2E5", k: "#2A5DB0" }],
+      [[".....gg.", "....g..r", "....gg..", "..ggg...", ".gg.....", ".gg....g", "..ggggg.", "........"], { g: "#3F8F4F", r: "#D0302A" }],
+      [["kkkkkkkk", "kllkkllk", "kllkkllk", "kllkkllk", "kllkkllk", "kllkkllk", "kllkkllk", "kkkkkkkk"], { k: "#333", l: "#C9C9C9" }],
+      [["...kk...", "..kyok..", "..koyk..", "..kyyk..", "..koyk..", "..kyok..", "..kyyk..", ".kkkkkk."], { k: "#222", y: "#F5C542", o: "#4A4A4A" }]
+    ];
+
+    let vilaStage = "";   // "boot", "saver" or "" when closed
+    let vilaArmed = false, vilaFrom = null, vilaSkip = () => {};
+    const vilaPause = ms => new Promise(r => {
+      const t = setTimeout(r, calm ? 0 : ms);
+      vilaSkip = () => { clearTimeout(t); r(); };
+    });
+
+    async function vilaBootUp() {
+      vilaStage = "boot";
+      vilaExt.replaceChildren();
+      vilaBar.style.width = "0";
+      vilaWelcome.hidden = true;
+      vilaHappy.hidden = false;
+      await vilaPause(900);                     // the page fades to black
+      if (vilaStage !== "boot") return;
+      vilaBoot.hidden = false;
+      await vilaPause(1100);                    // the happy Mac
+      if (vilaStage !== "boot") return;
+      vilaHappy.hidden = true;
+      vilaWelcome.hidden = false;
+      for (const [i, [rows, colors]] of EXTENSIONS.entries()) {
+        await vilaPause(320);
+        if (vilaStage !== "boot") return;
+        vilaExt.insertAdjacentHTML("beforeend", pixels(rows, colors, 4));
+        vilaBar.style.width = `${(i + 1) / EXTENSIONS.length * 100}%`;
+      }
+      await vilaPause(600);
+    }
+
+    async function vilaRun() {
+      await vilaBootUp();
+      if (!vila.open) return;
+      vilaBoot.hidden = true;
+      vilaStage = "saver";
+      vilaArmed = false;
+      vilaFrom = null;
+      setTimeout(() => { vilaArmed = true; }, 1000);  // so the opening click does not end it at once
+      const running = tower.start(vilaSaver, touch ? "Tryck för att väcka" : "Rör musen eller tryck på en tangent");
+      await running;
+      if (vila.open) vila.close();
+    }
+
+    // Any key or click skips the start-up, and wakes the screen from the screensaver.
+    function vilaWake() {
+      if (vilaStage === "boot") {
+        vilaStage = "skip";
+        vilaSkip();
+      }
+      else if (vilaStage === "saver" && vilaArmed) {
+        tower.stop();
+      }
+    }
+    vila.addEventListener("keydown", e => {
+      if (e.key === "Escape") return;
+      e.preventDefault();
+      vilaWake();
+    });
+    vila.addEventListener("pointerdown", vilaWake);
+    vila.addEventListener("pointermove", e => {
+      if (e.pointerType !== "mouse" || vilaStage !== "saver" || !vilaArmed) return;
+      vilaFrom ??= [e.clientX, e.clientY];
+      if (Math.hypot(e.clientX - vilaFrom[0], e.clientY - vilaFrom[1]) > 24) tower.stop();
+    });
+    vila.addEventListener("close", () => {
+      vilaStage = "";
+      vilaSkip();
+      tower.stop();
+      vilaSaver.replaceChildren();
+      vilaBoot.hidden = true;
+    });
+    document.querySelector(".vila-open").addEventListener("click", () => {
+      vila.showModal();
+      vilaRun();
     });
 
     const active = document.getElementById("active");
