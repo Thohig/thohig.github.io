@@ -366,7 +366,7 @@
     av fötterna.
   </p>
   </section>
-  <h2>Projekt (aktiv utveckling)</h2>
+  <h2 id="active-heading">Projekt (aktiv utveckling)</h2>
   <ul id="active">
     <li>
       <a href="https://thohig.github.io/ormdjupet/">Ormdjupet</a>
@@ -887,6 +887,9 @@
           active.append(li);
         }
       }
+      const hasActive = active.children.length > 0;
+      active.hidden = !hasActive;
+      document.getElementById("active-heading").hidden = !hasActive;
       const hasArchive = archive.children.length > 0;
       archive.hidden = !hasArchive;
       document.getElementById("archive-heading").hidden = !hasArchive;
