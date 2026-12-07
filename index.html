@@ -337,13 +337,11 @@
       color: var(--accent);
     }
     main ul,
-    #active-heading,
-    #archive-heading {
+    #projects-heading {
       transition: opacity .3s;
     }
     .loading main ul,
-    .loading #active-heading,
-    .loading #archive-heading {
+    .loading #projects-heading {
       opacity: 0;
     }
     p {
@@ -370,8 +368,8 @@
     av fötterna.
   </p>
   </section>
-  <h2 id="active-heading" hidden>Projekt (aktiv utveckling)</h2>
-  <ul id="active">
+  <h2 id="projects-heading">Projekt</h2>
+  <ul id="projects">
     <li>
       <a href="https://thohig.github.io/ormdjupet/">Ormdjupet</a>
       – Oändlig dungeon crawler i realtid för två spelare, eller en spelare och en AI, i webbläsaren
@@ -408,8 +406,6 @@
       (<a href="https://github.com/Thohig/SevenTTY">källkod</a>)
     </li>
   </ul>
-  <h2 id="archive-heading" hidden>Arkiv</h2>
-  <ul id="archive" hidden></ul>
   </main>
   <dialog class="term" aria-label="SevenTTY – thohig@macos9">
     <div class="term-bar">
@@ -484,9 +480,9 @@
       termScreen.scrollTop = termScreen.scrollHeight;
     }
 
-    // The projects as they currently stand on the page, archive included.
+    // The projects as they currently stand on the page.
     function projects() {
-      return [...document.querySelectorAll("#active > li, #archive > li")].map(li => {
+      return [...document.querySelectorAll("#projects > li")].map(li => {
         const source = li.querySelector('a[href^="https://github.com/"]');
         const first = li.firstElementChild;
         const copy = li.cloneNode(true);
@@ -499,8 +495,7 @@
           page: first.tagName === "A" ? first.href : null,
           source: source?.href,
           desc,
-          info: li.querySelector(".updated")?.textContent ?? "",
-          archived: li.parentElement.id === "archive"
+          info: li.querySelector(".updated")?.textContent ?? ""
         };
       });
     }
@@ -542,14 +537,13 @@
       ls: () => {
         const list = projects();
         const width = Math.max(...list.map(p => p.id.length)) + 2;
-        print(list.map(p => (p.id + (p.archived ? "~" : "")).padEnd(width)).join("").trimEnd());
-        if (list.some(p => p.archived)) print("(~ = arkiverat)");
+        print(list.map(p => p.id.padEnd(width)).join("").trimEnd());
       },
       cat: arg => {
         if (!arg) return print("cat: vilket projekt? Prova: ls");
         const p = find(arg);
         if (!p) return print(`cat: ${arg}: Ingen sådan fil eller katalog`);
-        print(p.name + (p.archived ? " [arkiverat]" : ""));
+        print(p.name);
         print(p.desc);
         if (p.info) print(p.info);
       },
@@ -803,11 +797,8 @@
       vilaRun();
     });
 
-    const active = document.getElementById("active");
-    const archive = document.getElementById("archive");
+    const list = document.getElementById("projects");
     const reveal = () => document.documentElement.classList.remove("loading");
-    const cutoff = new Date();
-    cutoff.setMonth(cutoff.getMonth() - 6);
 
     function github(li, path) {
       const source = li.querySelector('a[href^="https://github.com/"]');
@@ -817,8 +808,6 @@
         .then(r => r.ok ? r.json() : Promise.reject())
         .catch(() => null);
     }
-
-    const isArchived = li => github(li, "").then(info => info?.archived === true);
 
     const lastCommit = li => github(li, "/commits?per_page=1")
       .then(commits => commits?.[0] ? new Date(commits[0].commit.committer.date) : null);
@@ -856,46 +845,18 @@
       li.append(line);
     }
 
-    // Whether the project's GitHub Pages link still answers (same origin, so status is readable).
-    function pageWorks(li) {
-      const link = li.firstElementChild;
-      if (link?.tagName !== "A") return Promise.resolve(false);
-      return fetch(link.href, { method: "HEAD", cache: "no-store" })
-        .then(r => r.ok)
-        .catch(() => false);
-    }
-
-    const items = [...active.children];
-    Promise.all(items.map(li => Promise.all([lastCommit(li), codeStats(li), isArchived(li), pageWorks(li)]))).then(results => {
+    const items = [...list.children];
+    Promise.all(items.map(li => Promise.all([lastCommit(li), codeStats(li)]))).then(results => {
       const projects = items.map((li, i) => {
-        const [date, code, archived, works] = results[i];
-        return { li, date, code, archived, works };
+        const [date, code] = results[i];
+        return { li, date, code };
       });
       // Newest first; projects without a date keep their order at the end.
       projects.sort((a, b) => (b.date ?? -Infinity) - (a.date ?? -Infinity) || 0);
-      for (const { li, date, code, archived, works } of projects) {
-        if (archived || (date && date < cutoff)) {
-          // Archived projects show name, description and source link,
-          // plus the Pages link only if it still works.
-          const name = li.firstElementChild;
-          if (!works && name.tagName === "A") {
-            const title = document.createElement("span");
-            title.className = "name";
-            title.textContent = name.textContent;
-            name.replaceWith(title);
-          }
-          archive.append(li);
-        } else {
-          showInfo(li, date, code);
-          active.append(li);
-        }
+      for (const { li, date, code } of projects) {
+        showInfo(li, date, code);
+        list.append(li);
       }
-      const hasActive = active.children.length > 0;
-      active.hidden = !hasActive;
-      document.getElementById("active-heading").hidden = !hasActive;
-      const hasArchive = archive.children.length > 0;
-      archive.hidden = !hasArchive;
-      document.getElementById("archive-heading").hidden = !hasArchive;
       reveal();
     });
   </script>
