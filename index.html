@@ -827,21 +827,11 @@
       return value.toLocaleString("sv-SE", { maximumFractionDigits: digits }) + " " + unit;
     }
 
-    function showInfo(li, date, code) {
-      const parts = [];
-      if (date) {
-        const time = document.createElement("time");
-        time.dateTime = date.toISOString();
-        time.textContent = date.toLocaleDateString("sv-SE", {
-          day: "numeric", month: "short", year: "numeric"
-        }).replace(".", "");
-        parts.push(["Uppdaterad ", time]);
-      }
-      if (code) parts.push([`${formatSize(code.size)} kod, mest ${code.language}`]);
-      if (!parts.length) return;
+    function showInfo(li, code) {
+      if (!code) return;
       const line = document.createElement("span");
       line.className = "updated";
-      parts.forEach((part, i) => line.append(...(i ? [" · "] : []), ...part));
+      line.textContent = `${formatSize(code.size)} kod, mest ${code.language}`;
       li.append(line);
     }
 
@@ -851,10 +841,10 @@
         const [date, code] = results[i];
         return { li, date, code };
       });
-      // Newest first; projects without a date keep their order at the end.
+      // Most recently updated first; projects without a date keep their order at the end.
       projects.sort((a, b) => (b.date ?? -Infinity) - (a.date ?? -Infinity) || 0);
       for (const { li, date, code } of projects) {
-        showInfo(li, date, code);
+        showInfo(li, code);
         list.append(li);
       }
       reveal();
