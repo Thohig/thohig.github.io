@@ -812,42 +812,21 @@
     const lastCommit = li => github(li, "/commits?per_page=1")
       .then(commits => commits?.[0] ? new Date(commits[0].commit.committer.date) : null);
 
-    // Bytes per language as reported by GitHub: total size and largest language.
-    const codeStats = li => github(li, "/languages").then(langs => {
-      const entries = Object.entries(langs ?? {});
-      if (!entries.length) return null;
-      const size = entries.reduce((sum, [, bytes]) => sum + bytes, 0);
-      const [language] = entries.reduce((a, b) => (b[1] > a[1] ? b : a));
-      return { size, language };
-    });
-
-    function formatSize(bytes) {
-      const [value, unit] = bytes >= 1e6 ? [bytes / 1e6, "MB"] : [bytes / 1e3, "kB"];
-      const digits = value < 10 ? 1 : 0;
-      return value.toLocaleString("sv-SE", { maximumFractionDigits: digits }) + " " + unit;
-    }
-
-    function showInfo(li, date, code) {
-      const parts = [];
-      if (date) parts.push(`Uppdaterad ${date.getFullYear()}`);
-      if (code) parts.push(`${formatSize(code.size)} kod, mest ${code.language}`);
-      if (!parts.length) return;
+    function showInfo(li, date) {
+      if (!date) return;
       const line = document.createElement("span");
       line.className = "updated";
-      line.textContent = parts.join(" · ");
+      line.textContent = `Uppdaterad ${date.getFullYear()}`;
       li.append(line);
     }
 
     const items = [...list.children];
-    Promise.all(items.map(li => Promise.all([lastCommit(li), codeStats(li)]))).then(results => {
-      const projects = items.map((li, i) => {
-        const [date, code] = results[i];
-        return { li, date, code };
-      });
+    Promise.all(items.map(lastCommit)).then(dates => {
+      const projects = items.map((li, i) => ({ li, date: dates[i] }));
       // Most recently updated first; projects without a date keep their order at the end.
       projects.sort((a, b) => (b.date ?? -Infinity) - (a.date ?? -Infinity) || 0);
-      for (const { li, date, code } of projects) {
-        showInfo(li, date, code);
+      for (const { li, date } of projects) {
+        showInfo(li, date);
         list.append(li);
       }
       reveal();
