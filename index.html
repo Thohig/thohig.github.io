@@ -24,7 +24,7 @@
       font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
     main {
-      max-width: 40rem;
+      max-width: 60rem;
       margin: 0 auto;
       padding: 4rem 1rem 2rem;
     }
@@ -86,6 +86,25 @@
     }
     li:last-child {
       border-bottom: 1px solid var(--line);
+    }
+    /* The about text keeps a readable line length on the wider page. */
+    #about p {
+      max-width: 40rem;
+    }
+    /* Two columns of projects when there is room, one on narrow screens. */
+    @media (min-width: 44rem) {
+      #projects {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 2.5rem;
+      }
+      #projects > li {
+        border-top: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      #projects > li:nth-child(-n+2) {
+        border-top: 1px solid var(--line);
+      }
     }
     a {
       color: var(--text);
