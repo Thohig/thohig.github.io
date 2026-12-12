@@ -355,11 +355,11 @@
     a:hover {
       color: var(--accent);
     }
-    main ul,
+    #projects,
     #projects-heading {
       transition: opacity .3s;
     }
-    .loading main ul,
+    .loading #projects,
     .loading #projects-heading {
       opacity: 0;
     }
@@ -370,12 +370,71 @@
       display: block;
       font-size: .85rem;
     }
+
+    /* The line under the name says what the page is mostly about now. */
+    .tagline {
+      margin: -1rem 0 0;
+      color: var(--muted);
+    }
+    /* The games are cards in a fixed order, three side by side when there is room. */
+    #games {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: 1rem;
+    }
+    #games > li {
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      padding: 1.25rem;
+      border: 1px solid var(--line);
+      background: #F8F7F2;
+    }
+    .game-icon svg {
+      display: block;
+    }
+    #games .title {
+      margin-top: .25rem;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+    #games p {
+      margin: 0;
+    }
+    #games .pitch {
+      flex: 1;
+    }
+    .players {
+      font-size: .85rem;
+    }
+    #games .actions {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: .5rem;
+    }
+    .play {
+      padding: .35rem 1rem;
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .play:hover {
+      background: var(--accent);
+      color: #FFF;
+    }
+    .play:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
   </style>
   <script>document.documentElement.classList.add("loading");</script>
 </head>
 <body>
   <main>
   <h1><button class="square" type="button" aria-label="Om mig" aria-expanded="false" aria-controls="about"></button>Thohig</h1>
+  <p class="tagline">Små spel i webbläsaren att spela tillsammans med andra.</p>
   <section id="about" hidden>
   <h2>Om mig</h2>
   <p>
@@ -387,27 +446,45 @@
     av fötterna.
   </p>
   </section>
-  <h2 id="projects-heading">Projekt</h2>
+  <h2 id="games-heading">Spel</h2>
+  <ul id="games" aria-labelledby="games-heading">
+    <li>
+      <div class="game-icon" data-icon="tjuven"></div>
+      <a class="title" href="https://thohig.github.io/arcadesv/">Midsommarnattens tjuv</a>
+      <p class="pitch">Plattformsspel där två spelare jagar Mosslurven genom en midsommarnatt. I webbläsaren och på Mac OS 7 för PowerPC. Under arbete.</p>
+      <p class="players">2 spelare</p>
+      <p class="actions">
+        <a class="play" href="https://thohig.github.io/arcadesv/" aria-label="Spela Midsommarnattens tjuv">Spela</a>
+        <a href="https://github.com/Thohig/arcadesv">källkod</a>
+      </p>
+    </li>
+    <li>
+      <div class="game-icon" data-icon="kille"></div>
+      <a class="title" href="https://thohig.github.io/kille/">Kille</a>
+      <p class="pitch">Det svenska kortspelet Kille i webbläsaren. Spela mot botar, flera på samma enhet eller med vänner via en länk.</p>
+      <p class="players">Mot botar eller vänner</p>
+      <p class="actions">
+        <a class="play" href="https://thohig.github.io/kille/" aria-label="Spela Kille">Spela</a>
+        <a href="https://github.com/Thohig/kille">källkod</a>
+      </p>
+    </li>
+    <li>
+      <div class="game-icon" data-icon="ormtornet"></div>
+      <a class="title" href="https://thohig.github.io/ormtornet/">Ormtornet</a>
+      <p class="pitch">Dungeon crawler i webbläsaren, på lokalt nätverk eller från en länk på GitHub Pages.</p>
+      <p class="players">2–8 spelare</p>
+      <p class="actions">
+        <a class="play" href="https://thohig.github.io/ormtornet/" aria-label="Spela Ormtornet">Spela</a>
+        <a href="https://github.com/Thohig/ormtornet">källkod</a>
+      </p>
+    </li>
+  </ul>
+  <h2 id="projects-heading">Andra projekt</h2>
   <ul id="projects">
-    <li>
-      <a href="https://thohig.github.io/kille/">Kille</a>
-      – Det svenska kortspelet Kille i webbläsaren, mot botar, flera på samma enhet eller med vänner via en länk
-      (<a href="https://github.com/Thohig/kille">källkod</a>)
-    </li>
-    <li>
-      <a href="https://thohig.github.io/arcadesv/">Midsommarnattens tjuv</a>
-      – Plattformsspel för två spelare som jagar Mosslurven genom en midsommarnatt, för webbläsaren och Mac OS 7 på PowerPC (under arbete)
-      (<a href="https://github.com/Thohig/arcadesv">källkod</a>)
-    </li>
     <li>
       <a href="https://thohig.github.io/ormdjupet/">Ormdjupet</a>
       – Oändlig dungeon crawler i realtid för två spelare, eller en spelare och en AI, i webbläsaren
       (<a href="https://github.com/Thohig/ormdjupet">källkod</a>)
-    </li>
-    <li>
-      <a href="https://thohig.github.io/ormtornet/">Ormtornet</a>
-      – Dungeon crawler för 2–8 spelare i webbläsaren, på lokalt nätverk eller från en länk på GitHub Pages
-      (<a href="https://github.com/Thohig/ormtornet">källkod</a>)
     </li>
     <li>
       <a href="https://thohig.github.io/silent-service-txt/">K-114</a>
@@ -509,9 +586,24 @@
       termScreen.scrollTop = termScreen.scrollHeight;
     }
 
-    // The projects as they currently stand on the page.
+    const repoId = a => a ? new URL(a.href).pathname.split("/")[2].toLowerCase() : "";
+
+    // The games first, in their order on the page, then the other projects as they stand.
     function projects() {
-      return [...document.querySelectorAll("#projects > li")].map(li => {
+      const games = [...document.querySelectorAll("#games > li")].map(li => {
+        const title = li.querySelector(".title");
+        const source = li.querySelector('a[href^="https://github.com/"]');
+        return {
+          id: repoId(source),
+          name: title.textContent.trim(),
+          page: title.href,
+          source: source?.href,
+          desc: li.querySelector(".pitch").textContent.replace(/\s+/g, " ").trim(),
+          info: li.querySelector(".players").textContent.trim(),
+          game: true
+        };
+      });
+      return games.concat([...document.querySelectorAll("#projects > li")].map(li => {
         const source = li.querySelector('a[href^="https://github.com/"]');
         const first = li.firstElementChild;
         const copy = li.cloneNode(true);
@@ -519,14 +611,14 @@
         copy.querySelector(".updated")?.remove();
         const desc = copy.textContent.replace(/\s+/g, " ").replace(/^ *– */, "").replace(/ *\(källkod\) *$/, "");
         return {
-          id: source ? new URL(source.href).pathname.split("/")[2].toLowerCase() : "",
+          id: repoId(source),
           name: first.textContent.trim(),
           page: first.tagName === "A" ? first.href : null,
           source: source?.href,
           desc,
           info: li.querySelector(".updated")?.textContent ?? ""
         };
-      });
+      }));
     }
 
     function find(arg) {
@@ -550,13 +642,19 @@
       "En commit om dagen håller buggarna borta. Nästan.",
       "Ormen biter sig själv i svansen. Det kallas rekursion.",
       "Periskopdjup! Allt ser bättre ut därifrån.",
-      "Ingen bugg är så stor att den inte får plats i en hiss som fastnat."
+      "Ingen bugg är så stor att den inte får plats i en hiss som fastnat.",
+      "Midsommarnatten är kort. Buggarna hinner knappt vakna.",
+      "Mosslurven har tagit kaffet. Igen.",
+      "Byta eller behålla? Det gäller både kort och kod.",
+      "Tornet växer en våning i taget. Ormarna klättrar ikapp.",
+      "Ett spel blir roligare när någon annan också förlorar."
     ];
 
     const COMMANDS = {
       help: () => print(
         "Kommandon:\n" +
-        "  ls              lista projekten\n" +
+        "  ls              lista projekten (* är spel)\n" +
+        "  play [spel]     starta ett spel, eller låt slumpen välja\n" +
         "  cat <projekt>   visa vad projektet är\n" +
         "  open <projekt>  starta projektet\n" +
         "  git <projekt>   öppna källkoden på GitHub\n" +
@@ -565,8 +663,9 @@
       ),
       ls: () => {
         const list = projects();
-        const width = Math.max(...list.map(p => p.id.length)) + 2;
-        print(list.map(p => p.id.padEnd(width)).join("").trimEnd());
+        const names = list.map(p => p.id + (p.game ? "*" : ""));
+        const width = Math.max(...names.map(n => n.length)) + 2;
+        print(names.map(n => n.padEnd(width)).join("").trimEnd());
       },
       cat: arg => {
         if (!arg) return print("cat: vilket projekt? Prova: ls");
@@ -586,6 +685,13 @@
         }
         print("Startar ", link(p.page, p.name), " …");
         window.open(p.page, "_blank", "noopener");
+      },
+      play: arg => {
+        const games = projects().filter(p => p.game);
+        const p = arg ? find(arg) : games[Math.floor(Math.random() * games.length)];
+        if (!p?.page) return print(`play: ${arg}: Inget sådant spel. Spelen är: ${games.map(g => g.id).join(", ")}`);
+        if (!arg) print(`Slumpen valde ${p.name}.`);
+        COMMANDS.open(p.id);
       },
       git: arg => {
         if (!arg) return print("git: vilket projekt? Prova: ls");
@@ -730,6 +836,69 @@
       "...kyykkyyk...", "...kyykkyyk...", "..kyyykkyyyk..", "..kyyykkyyyk..", ".kyyyyyyyyyyk.",
       ".kyyyykkyyyyk.", "kyyyyykkyyyyyk", "kyyyyyyyyyyyyk", "kkkkkkkkkkkkkk"];
     vila.querySelector(".vila-caution").innerHTML = pixels(CAUTION, { k: "#000", y: "#F5D442" }, 3);
+    // Pixel pictures of the games, drawn into their cards.
+    const GAME_ICONS = {
+      tjuven: [[
+        "nnnnnnnnnnnnnnnn",
+        "nmmnnnnyyynnnnsn",
+        "nmnnnnnngnnnnnnn",
+        "nmmnnnnngnnsnnnn",
+        "nnnnnnnngnnnnnnn",
+        "nnnngggggggggnnn",
+        "nnnnrnnngnnnrnnn",
+        "nnnryrnngnnryrnn",
+        "nnngnynngnnyngnn",
+        "nnnryrnngnnryrnn",
+        "nnnnnnnygynnllln",
+        "nnnnnnnngnnlllll",
+        "nnnnnnnngnnlelel",
+        "GGGGGGGGGGGlllll",
+        "GGGGGGGGGGGGGGGG",
+        "GGGGGGGGGGGGGGGG"
+      ], { n: "#25304D", m: "#F1E6B8", s: "#C9D2EA", g: "#4E8F4A", r: "#D0453A", y: "#F2C94C",
+           l: "#7E9B4E", e: "#F2C94C", G: "#2F4A33" }],
+      kille: [[
+        "ffffffffffffffff",
+        "ffkkkkkkkkffffff",
+        "ffkryryrykffffff",
+        "ffkyryryrkffffff",
+        "ffkryrkkkkkkkkkf",
+        "ffkyrykccccccckf",
+        "ffkryrkcccbbcckf",
+        "ffkyrykccbbbockf",
+        "ffkryrkccbbbcckf",
+        "ffkyrykcbbbbcckf",
+        "ffkryrkbbbbbcckf",
+        "ffkkkkkcbbbccckf",
+        "ffffffkccococckf",
+        "ffffffkccccccckf",
+        "ffffffkkkkkkkkkf",
+        "ffffffffffffffff"
+      ], { f: "#2F6B4A", k: "#1E1E1C", c: "#F4F0E4", r: "#C23B22", y: "#F2C94C", b: "#7A5230", o: "#E08A2E" }],
+      ormtornet: [[
+        "pppppppppppppppp",
+        "ppppspsppspspppp",
+        "ppppsssssssspppp",
+        "ppppssswwssspgep",
+        "ppppssswwssspggp",
+        "ppppssssssgggppp",
+        "ppppssggggsspppp",
+        "pppgggsssssspppp",
+        "pppgsssssssspppp",
+        "ppppgggsswsspppp",
+        "ppppsssggwgspppp",
+        "ppppsssssssggppp",
+        "ppppssddsssggppp",
+        "ppppssddsggspppp",
+        "dddddddddddddddd",
+        "dddddddddddddddd"
+      ], { p: "#4A3B63", s: "#A39E92", w: "#F5C542", g: "#4E9A4A", e: "#D0302A", d: "#2E2638" }]
+    };
+    for (const el of document.querySelectorAll(".game-icon")) {
+      const [rows, colors] = GAME_ICONS[el.dataset.icon];
+      el.innerHTML = pixels(rows, colors, 5);
+    }
+
     const EXTENSIONS = [
       [["...bb...", ".bbbbbb.", ".bbbbbb.", "bbbbbbb.", "bbbbbbb.", ".bbbbbb.", ".bb..bb.", "........"], { b: "#5A7FD0" }],
       [["...kk...", ".k.kk.k.", "..kkkk..", "kkk..kkk", "kkk..kkk", "..kkkk..", ".k.kk.k.", "...kk..."], { k: "#666" }],
