@@ -7,15 +7,16 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#F1EFE8">
+  <meta name="theme-color" content="#0E1520">
   <style>
     :root {
-      color-scheme: light;
-      --bg: #F1EFE8;
-      --text: #2C2C2A;
-      --muted: #5F5E5A;
-      --line: #D3D1C7;
-      --accent: #D85A30;
+      color-scheme: dark;
+      --bg: #0E1520;
+      --card: #16202E;
+      --text: #E4E9EF;
+      --muted: #94A2B5;
+      --line: #26344A;
+      --accent: #F2804C;
     }
     body {
       margin: 0;
@@ -153,7 +154,7 @@
       flex-direction: column;
     }
     .term::backdrop {
-      background: rgba(44, 44, 42, .35);
+      background: rgba(0, 0, 0, .5);
     }
     .term-bar {
       display: flex;
@@ -383,7 +384,7 @@
       gap: .5rem;
       padding: 1.25rem;
       border: 1px solid var(--line);
-      background: #F8F7F2;
+      background: var(--card);
     }
     .game-icon svg {
       display: block;
@@ -417,7 +418,7 @@
     }
     .play:hover {
       background: var(--accent);
-      color: #FFF;
+      color: var(--bg);
     }
     .play:focus-visible {
       outline: 2px solid var(--accent);
