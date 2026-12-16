@@ -114,14 +114,14 @@
     /* The games are cards in a fixed order, three side by side when there is room. */
     #games {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
       gap: 1rem;
     }
     #games > li {
       display: flex;
       flex-direction: column;
-      gap: .5rem;
-      padding: 1.25rem;
+      gap: .4rem;
+      padding: .9rem;
       border: 1px solid var(--line);
       background: var(--card);
     }
@@ -129,8 +129,8 @@
       display: block;
     }
     #games .title {
-      margin-top: .25rem;
-      font-size: 1.15rem;
+      margin-top: .2rem;
+      font-size: 1.05rem;
       font-weight: 600;
     }
     #games p {
@@ -138,15 +138,13 @@
     }
     #games .pitch {
       flex: 1;
-    }
-    .players {
-      font-size: .85rem;
+      font-size: .9rem;
     }
     #games .actions {
       display: flex;
       align-items: center;
       gap: 1rem;
-      margin-top: .5rem;
+      margin-top: .3rem;
     }
     .play {
       padding: .35rem 1rem;
@@ -184,8 +182,7 @@
     <li>
       <div class="game-icon" data-icon="tjuven"></div>
       <a class="title" href="https://thohig.github.io/arcadesv/">Midsommarnattens tjuv</a>
-      <p class="pitch">Plattformsspel där familjen jagar Mosslurven genom en midsommarnatt, tjugo banor i sex regioner. Två vid samma tangentbord, ensam med datorn eller över nätet, i webbläsaren och på Mac OS 7 för PowerPC. Under arbete.</p>
-      <p class="players">1–2 spelare</p>
+      <p class="pitch">Plattformsspel: jaga Mosslurven genom midsommarnatten. Under arbete.</p>
       <p class="actions">
         <a class="play" href="https://thohig.github.io/arcadesv/" aria-label="Spela Midsommarnattens tjuv">Spela</a>
         <a href="https://github.com/Thohig/arcadesv">källkod</a>
@@ -194,8 +191,7 @@
     <li>
       <div class="game-icon" data-icon="ormtornet"></div>
       <a class="title" href="https://thohig.github.io/ormtornet/">Ormtornet</a>
-      <p class="pitch">Dungeon crawler i rundor där en jättelik orm sover kring en skatt mitt i tornet. Ta så mycket du vågar och kom ut innan solen går ner. I webbläsaren på dator, med vänner eller AI-vandrare.</p>
-      <p class="players">1–8 spelare</p>
+      <p class="pitch">Stjäl från en sovande orm och kom ut före solnedgången.</p>
       <p class="actions">
         <a class="play" href="https://thohig.github.io/ormtornet/" aria-label="Spela Ormtornet">Spela</a>
         <a href="https://github.com/Thohig/ormtornet">källkod</a>
@@ -204,8 +200,7 @@
     <li>
       <div class="game-icon" data-icon="ubatssim"></div>
       <a class="title" href="https://thohig.github.io/ubatssim/">Ubåtssim</a>
-      <p class="pitch">Realistisk ubåtssimulator i 3D i webbläsaren, på dator och mobil.</p>
-      <p class="players">1 spelare</p>
+      <p class="pitch">Realistisk ubåtssimulator i 3D.</p>
       <p class="actions">
         <a class="play" href="https://thohig.github.io/ubatssim/" aria-label="Spela Ubåtssim">Spela</a>
         <a href="https://github.com/Thohig/ubatssim">källkod</a>
@@ -214,8 +209,7 @@
     <li>
       <div class="game-icon" data-icon="kille"></div>
       <a class="title" href="https://thohig.github.io/kille/">Kille</a>
-      <p class="pitch">Det svenska kortspelet Kille i webbläsaren. Spela mot botar, flera på samma enhet eller med vänner via en länk.</p>
-      <p class="players">Mot botar eller vänner</p>
+      <p class="pitch">Det svenska kortspelet, mot botar eller vänner.</p>
       <p class="actions">
         <a class="play" href="https://thohig.github.io/kille/" aria-label="Spela Kille">Spela</a>
         <a href="https://github.com/Thohig/kille">källkod</a>
@@ -224,8 +218,7 @@
     <li>
       <div class="game-icon" data-icon="k114"></div>
       <a class="title" href="https://thohig.github.io/silent-service-txt/">K-114</a>
-      <p class="pitch">Textbaserad ubåtssimulator i realtid, oktober 1962.</p>
-      <p class="players">1 spelare</p>
+      <p class="pitch">Textbaserad ubåtssimulator, oktober 1962.</p>
       <p class="actions">
         <a class="play" href="https://thohig.github.io/silent-service-txt/" aria-label="Spela K-114">Spela</a>
         <a href="https://github.com/Thohig/silent-service-txt">källkod</a>
@@ -234,8 +227,7 @@
     <li>
       <div class="game-icon" data-icon="tornet"></div>
       <a class="title" href="https://thohig.github.io/tornet/">Tornet</a>
-      <p class="pitch">En skyskrapa i 16-bitars pixelgrafik: ett dockhus att titta på där bränder, stormar och hissfel händer.</p>
-      <p class="players">Att titta på</p>
+      <p class="pitch">Ett skyskrapedockhus i pixelgrafik att titta på.</p>
       <p class="actions">
         <a class="play" href="https://thohig.github.io/tornet/" aria-label="Titta på Tornet">Titta</a>
         <a href="https://github.com/Thohig/tornet">källkod</a>
@@ -380,7 +372,7 @@
     };
     for (const el of document.querySelectorAll(".game-icon")) {
       const [rows, colors] = GAME_ICONS[el.dataset.icon];
-      el.innerHTML = pixels(rows, colors, 5);
+      el.innerHTML = pixels(rows, colors, 4);
     }
   </script>
 </body>
