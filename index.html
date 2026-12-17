@@ -111,13 +111,51 @@
       margin: 0 0 1rem;
     }
 
-    /* The games are cards in a fixed order, three side by side when there is room. */
-    #games {
+    /* The heading and the sort menu share a row above the cards. */
+    .games-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .5rem 1rem;
+      margin: 2rem 0 .75rem;
+    }
+    .games-head h2 {
+      margin: 0;
+    }
+    .sort {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+    .sort select {
+      margin-left: .4rem;
+      padding: .25rem .4rem;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+    }
+    .sort select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    /* The games are cards, three side by side when there is room.
+       Visitors can sort them, drag them into their own order and mark favourites. */
+    .games {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
       gap: 1rem;
     }
-    #games > li {
+    .games > li {
       display: flex;
       flex-direction: column;
       gap: .4rem;
@@ -128,19 +166,75 @@
     .game-icon svg {
       display: block;
     }
-    #games .title {
+    /* The icon on the left, the favourite star and the drag handle on the right. */
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: .1rem;
+    }
+    .card-top .game-icon {
+      margin-right: auto;
+    }
+    .icon-btn {
+      display: grid;
+      place-items: center;
+      padding: .35rem;
+      margin: -.35rem -.15rem 0 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .icon-btn svg {
+      display: block;
+      width: 1.1rem;
+      height: 1.1rem;
+    }
+    .icon-btn:hover {
+      color: var(--text);
+    }
+    .icon-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    .fav[aria-pressed="true"] {
+      color: var(--accent);
+    }
+    .fav[aria-pressed="true"] polygon {
+      fill: currentColor;
+    }
+    .handle {
+      cursor: grab;
+      /* Let a finger drag the card instead of scrolling the page. */
+      touch-action: none;
+    }
+    .games > li.dragging {
+      position: relative;
+      z-index: 1;
+      border-color: var(--accent);
+      box-shadow: 0 .6rem 1.6rem rgb(0 0 0 / .55);
+    }
+    body.is-dragging,
+    body.is-dragging * {
+      cursor: grabbing;
+      user-select: none;
+    }
+    .games .updated {
+      font-size: .8rem;
+    }
+    .games .title {
       margin-top: .2rem;
       font-size: 1.05rem;
       font-weight: 600;
     }
-    #games p {
+    .games p {
       margin: 0;
     }
-    #games .pitch {
+    .games .pitch {
       flex: 1;
       font-size: .9rem;
     }
-    #games .actions {
+    .games .actions {
       display: flex;
       align-items: center;
       gap: 1rem;
@@ -177,9 +271,24 @@
     av fötterna.
   </p>
   </section>
-  <h2 id="games-heading">Spel</h2>
-  <ul id="games" aria-labelledby="games-heading">
-    <li>
+  <section id="favorites-section" hidden>
+    <div class="games-head">
+      <h2 id="favorites-heading">Favoriter</h2>
+    </div>
+    <ul id="favorites" class="games" aria-labelledby="favorites-heading"></ul>
+  </section>
+  <div class="games-head">
+    <h2 id="games-heading">Spel</h2>
+    <label class="sort" hidden>Sortera
+      <select id="sort">
+        <option value="egen">Egen ordning</option>
+        <option value="namn">Namn</option>
+        <option value="uppdaterad">Senast uppdaterad</option>
+      </select>
+    </label>
+  </div>
+  <ul id="games" class="games" aria-labelledby="games-heading">
+    <li data-id="arcadesv" data-updated="2026-12-17T11:25:10Z">
       <div class="game-icon" data-icon="tjuven"></div>
       <a class="title" href="https://thohig.github.io/arcadesv/">Midsommarnattens tjuv</a>
       <p class="pitch">Plattformsspel: jaga Mosslurven genom midsommarnatten.</p>
@@ -188,7 +297,7 @@
         <a href="https://github.com/Thohig/arcadesv">källkod</a>
       </p>
     </li>
-    <li>
+    <li data-id="ormtornet" data-updated="2026-12-16T23:22:19Z">
       <div class="game-icon" data-icon="ormtornet"></div>
       <a class="title" href="https://thohig.github.io/ormtornet/">Ormtornet</a>
       <p class="pitch">Stjäl från en sovande orm och kom ut före solnedgången.</p>
@@ -197,7 +306,7 @@
         <a href="https://github.com/Thohig/ormtornet">källkod</a>
       </p>
     </li>
-    <li>
+    <li data-id="ubatssim" data-updated="2026-12-17T09:51:28Z">
       <div class="game-icon" data-icon="ubatssim"></div>
       <a class="title" href="https://thohig.github.io/ubatssim/">Ubåtssim</a>
       <p class="pitch">Realistisk ubåtssimulator i 3D.</p>
@@ -206,7 +315,7 @@
         <a href="https://github.com/Thohig/ubatssim">källkod</a>
       </p>
     </li>
-    <li>
+    <li data-id="kille" data-updated="2026-12-16T22:36:06Z">
       <div class="game-icon" data-icon="kille"></div>
       <a class="title" href="https://thohig.github.io/kille/">Kille</a>
       <p class="pitch">Hasardspel med storhetstid i Sverige under 1750-talet.</p>
@@ -215,7 +324,7 @@
         <a href="https://github.com/Thohig/kille">källkod</a>
       </p>
     </li>
-    <li>
+    <li data-id="silent-service-txt" data-updated="2026-12-17T11:16:52Z">
       <div class="game-icon" data-icon="k114"></div>
       <a class="title" href="https://thohig.github.io/silent-service-txt/">K-114</a>
       <p class="pitch">Textbaserad ubåtssimulator, oktober 1962.</p>
@@ -224,7 +333,7 @@
         <a href="https://github.com/Thohig/silent-service-txt">källkod</a>
       </p>
     </li>
-    <li>
+    <li data-id="tornet" data-updated="2026-12-16T22:55:53Z">
       <div class="game-icon" data-icon="tornet"></div>
       <a class="title" href="https://thohig.github.io/tornet/">Tornet</a>
       <p class="pitch">Ett skyskrapedockhus i pixelgrafik att titta på.</p>
@@ -234,6 +343,7 @@
       </p>
     </li>
   </ul>
+  <p id="announce" class="visually-hidden" aria-live="polite"></p>
   </main>
   <script>
     const square = document.querySelector(".square");
@@ -374,6 +484,232 @@
       const [rows, colors] = GAME_ICONS[el.dataset.icon];
       el.innerHTML = pixels(rows, colors, 4);
     }
+
+    // Sorting, own order and favourites. All choices are kept in this browser only.
+    const store = {
+      get(key, fallback) {
+        try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+      }
+    };
+    const list = document.getElementById("games");
+    const favList = document.getElementById("favorites");
+    const favSection = document.getElementById("favorites-section");
+    const lists = [favList, list];
+    const shownOrder = () => lists.flatMap(l => [...l.children]).map(li => li.dataset.id);
+    const sortSelect = document.getElementById("sort");
+    const announce = document.getElementById("announce");
+    const cards = [...list.children];
+    const nameOf = li => li.querySelector(".title").textContent;
+    const updatedOf = li => Date.parse(li.dataset.updated) || 0;
+    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+    let order = store.get("spel.ordning", []);
+    const favorites = new Set(store.get("spel.favoriter", []));
+    sortSelect.value = store.get("spel.sortering", "egen");
+    if (!sortSelect.value) sortSelect.value = "egen";
+    const sortLabel = sortSelect.closest(".sort");
+    sortLabel.hidden = false;
+
+    const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.5 14.9,8.7 21.6,9.4 16.6,13.9 18,20.6 12,17.2 6,20.6 7.4,13.9 2.4,9.4 9.1,8.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
+    // A grip of six pixels, in the same style as the game pictures.
+    const GRIP = `<svg viewBox="0 0 6 10" shape-rendering="crispEdges" aria-hidden="true">${
+      [0, 4].flatMap(x => [0, 4, 8].map(y => `<rect x="${x}" y="${y}" width="2" height="2" fill="currentColor"/>`)).join("")}</svg>`;
+
+    for (const li of cards) {
+      const name = nameOf(li);
+      const icon = li.querySelector(".game-icon");
+      const top = document.createElement("div");
+      top.className = "card-top";
+      top.innerHTML = `
+        <button class="icon-btn fav" type="button" aria-pressed="false" aria-label="Favorit: ${name}" title="Favorit">${STAR}</button>
+        <button class="icon-btn handle" type="button" aria-label="Flytta ${name}" title="Dra för att flytta (eller piltangenterna)">${GRIP}</button>`;
+      icon.replaceWith(top);
+      top.prepend(icon);
+
+      const updated = document.createElement("p");
+      updated.className = "updated";
+      li.querySelector(".pitch").after(updated);
+
+      const fav = top.querySelector(".fav");
+      fav.setAttribute("aria-pressed", String(favorites.has(li.dataset.id)));
+      fav.addEventListener("click", () => {
+        const on = !favorites.has(li.dataset.id);
+        on ? favorites.add(li.dataset.id) : favorites.delete(li.dataset.id);
+        fav.setAttribute("aria-pressed", String(on));
+        store.set("spel.favoriter", [...favorites]);
+        render();
+      });
+
+      const handle = top.querySelector(".handle");
+      handle.addEventListener("pointerdown", e => startDrag(e, li));
+      handle.addEventListener("keydown", e => {
+        const step = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        moveBy(li, step);
+      });
+    }
+
+    function sorted() {
+      const mode = sortSelect.value;
+      // A game that is new since the order was saved comes first.
+      const pos = li => order.indexOf(li.dataset.id);
+      const compare = {
+        egen: (a, b) => pos(a) - pos(b),
+        namn: (a, b) => nameOf(a).localeCompare(nameOf(b), "sv"),
+        uppdaterad: (a, b) => updatedOf(b) - updatedOf(a)
+      }[mode];
+      return [...cards].sort(compare);
+    }
+
+    // Moves the cards into a new order, sliding each from where it was.
+    function rearrange(change, animate = true) {
+      const before = new Map(cards.map(li => [li, li.getBoundingClientRect()]));
+      const focused = document.activeElement;
+      change();
+      if (lists.some(l => l.contains(focused))) focused.focus({ preventScroll: true });
+      if (!animate || reducedMotion.matches) return;
+      for (const li of cards) {
+        if (li.classList.contains("dragging")) continue;
+        const a = before.get(li), b = li.getBoundingClientRect();
+        const dx = a.left - b.left, dy = a.top - b.top;
+        if (dx || dy) li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+          { duration: 180, easing: "ease-out" });
+      }
+    }
+
+    function render(animate = true) {
+      // Favourites get their own list above the other games, shown only when there are any.
+      rearrange(() => {
+        const all = sorted();
+        favList.append(...all.filter(li => favorites.has(li.dataset.id)));
+        list.append(...all.filter(li => !favorites.has(li.dataset.id)));
+        favSection.hidden = !favList.children.length;
+        // The sort menu sits beside the topmost heading.
+        (favSection.hidden ? list : favList).previousElementSibling.append(sortLabel);
+      }, animate);
+    }
+
+    // Moving a card by hand turns what is shown into the own order.
+    function useShownOrder() {
+      order = shownOrder();
+      if (sortSelect.value !== "egen") {
+        sortSelect.value = "egen";
+        store.set("spel.sortering", "egen");
+      }
+    }
+    function saveOrder() {
+      order = shownOrder();
+      store.set("spel.ordning", order);
+    }
+
+    function moveBy(li, step) {
+      useShownOrder();
+      const items = [...li.parentElement.children];
+      const to = items.indexOf(li) + step;
+      if (to < 0 || to >= items.length) return;
+      rearrange(() => step < 0 ? items[to].before(li) : items[to].after(li));
+      saveOrder();
+      announce.textContent = `${nameOf(li)} på plats ${to + 1} av ${items.length}`;
+    }
+
+    function startDrag(e, li) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      useShownOrder();
+      const start = li.getBoundingClientRect();
+      const grab = { x: e.clientX - start.left, y: e.clientY - start.top };
+      li.classList.add("dragging");
+      document.body.classList.add("is-dragging");
+
+      // The card follows the pointer from wherever its place in the grid is right now.
+      const follow = ev => {
+        li.style.transform = "";
+        const r = li.getBoundingClientRect();
+        li.style.transform = `translate(${ev.clientX - grab.x - r.left}px, ${ev.clientY - grab.y - r.top}px)`;
+      };
+      // Listen on the window: moving the card in the page would drop a pointer capture on its handle.
+      const onMove = ev => {
+        if (ev.pointerId !== e.pointerId) return;
+        follow(ev);
+        const over = document.elementsFromPoint(ev.clientX, ev.clientY)
+          .find(el => el.parentElement === li.parentElement && el !== li);
+        // Wait for a card to finish sliding before it can be passed again, so the cards don't flicker.
+        if (over && !over.getAnimations().length) {
+          const items = [...li.parentElement.children];
+          const after = items.indexOf(over) > items.indexOf(li);
+          rearrange(() => after ? over.after(li) : over.before(li));
+          follow(ev);
+        }
+      };
+      const onEnd = ev => {
+        if (ev.pointerId !== e.pointerId) return;
+        removeEventListener("pointermove", onMove);
+        removeEventListener("pointerup", onEnd);
+        removeEventListener("pointercancel", onEnd);
+        document.body.classList.remove("is-dragging");
+        const from = li.style.transform;
+        li.style.transform = "";
+        li.classList.remove("dragging");
+        if (from && !reducedMotion.matches) {
+          li.animate([{ transform: from }, { transform: "none" }], { duration: 150, easing: "ease-out" });
+        }
+        saveOrder();
+      };
+      addEventListener("pointermove", onMove);
+      addEventListener("pointerup", onEnd);
+      addEventListener("pointercancel", onEnd);
+    }
+
+    sortSelect.addEventListener("change", () => {
+      store.set("spel.sortering", sortSelect.value);
+      render();
+    });
+
+    // When each game was last updated: the latest push to its repository on GitHub,
+    // asked for at most once an hour. The dates in the page are used until then.
+    function formatDate(iso) {
+      const d = new Date(iso), now = new Date();
+      const day = t => new Date(t.getFullYear(), t.getMonth(), t.getDate());
+      const days = Math.round((day(now) - day(d)) / 864e5);
+      if (days === 0) return "i dag";
+      if (days === 1) return "i går";
+      return d.toLocaleDateString("sv-SE", d.getFullYear() === now.getFullYear()
+        ? { day: "numeric", month: "short" } : { day: "numeric", month: "short", year: "numeric" });
+    }
+    function showDates() {
+      for (const li of cards) {
+        li.querySelector(".updated").innerHTML =
+          `Uppdaterad <time datetime="${li.dataset.updated}">${formatDate(li.dataset.updated)}</time>`;
+      }
+    }
+    async function loadDates() {
+      let cache = store.get("spel.uppdaterad", null);
+      if (!cache || Date.now() - cache.at > 36e5) {
+        try {
+          const res = await fetch("https://api.github.com/users/Thohig/repos?per_page=100");
+          if (!res.ok) throw new Error(res.status);
+          const repos = await res.json();
+          cache = { at: Date.now(), dates: Object.fromEntries(repos.map(r => [r.name, r.pushed_at])) };
+          store.set("spel.uppdaterad", cache);
+        } catch {
+          if (!cache) return;
+        }
+      }
+      for (const li of cards) {
+        const date = cache.dates[li.dataset.id];
+        if (Date.parse(date) > updatedOf(li)) li.dataset.updated = date;
+      }
+      showDates();
+      if (sortSelect.value === "uppdaterad") render();
+    }
+
+    showDates();
+    render(false);
+    loadDates();
   </script>
 </body>
 </html>
