@@ -166,6 +166,21 @@
     .game-icon svg {
       display: block;
     }
+    /* The server's lights blink, each colour at its own pace. */
+    [data-icon="servern"] rect[fill="#5BE38A"] {
+      animation: blink 1.3s steps(1) infinite;
+    }
+    [data-icon="servern"] rect[fill="#F2804C"] {
+      animation: blink .7s steps(1) infinite .2s;
+    }
+    @keyframes blink {
+      50% { fill: #26344A; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      [data-icon="servern"] rect {
+        animation: none;
+      }
+    }
     /* The icon on the left, the favourite star and the drag handle on the right. */
     .card-top {
       display: flex;
@@ -348,6 +363,35 @@
       </p>
     </li>
   </ul>
+  <div class="games-head">
+    <h2 id="other-heading" data-en="Other">Annat</h2>
+  </div>
+  <ul id="other" class="games" aria-labelledby="other-heading">
+    <li data-id="lagbok-swift" data-updated="2026-12-18T15:18:09Z">
+      <div class="game-icon" data-icon="lagbok"></div>
+      <a class="title" href="https://github.com/Thohig/lagbok-swift">Lagbok</a>
+      <p class="pitch" data-en="Swedish laws as a classic law book, in a Mac app.">Svenska lagar som en klassisk lagbok, i en app för Mac.</p>
+      <p class="actions">
+        <a href="https://github.com/Thohig/lagbok-swift" data-en="source code">källkod</a>
+      </p>
+    </li>
+    <li data-id="SevenTTY" data-updated="2026-12-19T09:53:35Z">
+      <div class="game-icon" data-icon="seventty"></div>
+      <a class="title" href="https://github.com/Thohig/SevenTTY">SevenTTYd</a>
+      <p class="pitch" data-en="SSH server for Mac OS 9: log in to an old Mac over ssh.">SSH-server för Mac OS 9: logga in med ssh på en gammal Mac.</p>
+      <p class="actions">
+        <a href="https://github.com/Thohig/SevenTTY" data-en="source code">källkod</a>
+      </p>
+    </li>
+    <li data-id="thohig-server-hetzner" data-updated="2026-12-18T13:14:57Z">
+      <div class="game-icon" data-icon="servern"></div>
+      <a class="title" href="https://github.com/Thohig/thohig-server-hetzner">Servern</a>
+      <p class="pitch" data-en="The machine the games share.">Maskinen som spelen delar.</p>
+      <p class="actions">
+        <a href="https://github.com/Thohig/thohig-server-hetzner" data-en="source code">källkod</a>
+      </p>
+    </li>
+  </ul>
   <p id="announce" class="visually-hidden" aria-live="polite"></p>
   </main>
   <script>
@@ -493,7 +537,65 @@
         "GGGGGGGGGGGGGGGG",
         "GGGGGGGGGGGGGGGG"
       ], { n: "#1B2440", s: "#C9D2EA", k: "#3E4A5E", w: "#F2C94C", o: "#26344A",
-           f: "#F2804C", F: "#D0302A", G: "#2E2638" }]
+           f: "#F2804C", F: "#D0302A", G: "#2E2638" }],
+      lagbok: [[
+        "nnnnnnnnnnnnnnsn",
+        "nnRrrrrrrrrrrnnn",
+        "nnRrrrrrrrrrrcnn",
+        "nnRryyyyyyyrrcnn",
+        "nnRryrrrrryrrcnn",
+        "nnRryrryrryrrcnn",
+        "nnRryryyyryrrcnn",
+        "nnRryrryrryrrcnn",
+        "nnRryrrrrryrrcnn",
+        "nnRryyyyyyyrrcnn",
+        "nnRrrrrrrrrrrcnn",
+        "nnRrryyyyyrrrcnn",
+        "nnRrrrrrrrrrrcnn",
+        "nnncccccccccccnn",
+        "GGGGGGGGGGGGGGGG",
+        "GGGGGGGGGGGGGGGG"
+      ], { n: "#1B2440", s: "#C9D2EA", R: "#5A1E1E", r: "#7A2A2A", y: "#F2C94C", c: "#F3EBD8",
+           G: "#2E2638" }],
+      seventty: [[
+        "bsbbbbbbbbbbbbbb",
+        "bbbmmmmmmmmmmbbb",
+        "bbbmkkkkkkkkmbbb",
+        "bbbmksssssskmbbb",
+        "bbbmkgssssskmbbb",
+        "bbbmksgsssskmbbb",
+        "bbbmkgsggsskmbbb",
+        "bbbmksssssskmbbb",
+        "bbbmkkkkkkkkmbbb",
+        "bbbmmmmmmmmmmbbb",
+        "bbbmmmmmdddmmbbb",
+        "bbbmmmmmmmmmmbbb",
+        "bbbMMMMMMMMMMbbb",
+        "tttttttttttttttt",
+        "tttttttttttttttt",
+        "tttttttttttttttt"
+      ], { b: "#2B3A55", s: "#0B1A12", m: "#D8CFB8", M: "#A89F88", k: "#59646E", g: "#5BE38A",
+           d: "#3E4A5E", t: "#2E2638" }],
+      // The lights of the server blink, see .blink in the style sheet.
+      servern: [[
+        "nsnnnnnnnnnnnnnn",
+        "nnnkkkkkkkkkknnn",
+        "nnnkuuuuuuuuknnn",
+        "nnnkugouddduknnn",
+        "nnnkuuuuuuuuknnn",
+        "nnnkkkkkkkkkknnn",
+        "nnnkuuuuuuuuknnn",
+        "nnnkuguuddduknnn",
+        "nnnkuuuuuuuuknnn",
+        "nnnkkkkkkkkkknnn",
+        "nnnkuuuuuuuuknsn",
+        "nnnkuoguddduknnn",
+        "nnnkuuuuuuuuknnn",
+        "nnnkkkkkkkkkknnn",
+        "GGGGGGGGGGGGGGGG",
+        "GGGGGGGGGGGGGGGG"
+      ], { n: "#1B2440", s: "#C9D2EA", k: "#3E4A5E", u: "#59646E", d: "#26344A",
+           g: "#5BE38A", o: "#F2804C", G: "#2E2638" }]
     };
     for (const el of document.querySelectorAll(".game-icon")) {
       const [rows, colors] = GAME_ICONS[el.dataset.icon];
@@ -509,14 +611,17 @@
         try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
       }
     };
+    // The games and the other projects keep to their own lists; favourites of both share one.
     const list = document.getElementById("games");
+    const homeLists = [list, document.getElementById("other")];
     const favList = document.getElementById("favorites");
     const favSection = document.getElementById("favorites-section");
-    const lists = [favList, list];
+    const lists = [favList, ...homeLists];
     const shownOrder = () => lists.flatMap(l => [...l.children]).map(li => li.dataset.id);
     const sortSelect = document.getElementById("sort");
     const announce = document.getElementById("announce");
-    const cards = [...list.children];
+    const cards = homeLists.flatMap(l => [...l.children]);
+    const home = new Map(cards.map(li => [li, li.parentElement]));
     const nameOf = li => li.querySelector(".title").textContent;
     const updatedOf = li => Date.parse(li.dataset.updated) || 0;
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -601,7 +706,7 @@
       rearrange(() => {
         const all = sorted();
         favList.append(...all.filter(li => favorites.has(li.dataset.id)));
-        list.append(...all.filter(li => !favorites.has(li.dataset.id)));
+        for (const l of homeLists) l.append(...all.filter(li => !favorites.has(li.dataset.id) && home.get(li) === l));
         favSection.hidden = !favList.children.length;
         // The sort menu sits beside the topmost heading.
         (favSection.hidden ? list : favList).previousElementSibling.append(sortLabel);
