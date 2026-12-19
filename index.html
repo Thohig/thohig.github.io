@@ -139,6 +139,11 @@
       outline: 2px solid var(--accent);
       outline-offset: 1px;
     }
+    /* Tapping this heading five times shows the secret cards, so it should not select text. */
+    #other-heading {
+      user-select: none;
+      -webkit-user-select: none;
+    }
     .visually-hidden {
       position: absolute;
       width: 1px;
@@ -162,6 +167,9 @@
       padding: .9rem;
       border: 1px solid var(--line);
       background: var(--card);
+    }
+    .games > li[hidden] {
+      display: none;
     }
     .game-icon svg {
       display: block;
@@ -383,7 +391,7 @@
         <a href="https://github.com/Thohig/SevenTTY" data-en="source code">källkod</a>
       </p>
     </li>
-    <li data-id="thohig-server-hetzner" data-updated="2026-12-18T13:14:57Z">
+    <li data-id="thohig-server-hetzner" data-secret hidden data-updated="2026-12-18T13:14:57Z">
       <div class="game-icon" data-icon="servern"></div>
       <a class="title" href="https://github.com/Thohig/thohig-server-hetzner">Servern</a>
       <p class="pitch" data-en="The machine the games share.">Maskinen som spelen delar.</p>
@@ -707,7 +715,7 @@
         const all = sorted();
         favList.append(...all.filter(li => favorites.has(li.dataset.id)));
         for (const l of homeLists) l.append(...all.filter(li => !favorites.has(li.dataset.id) && home.get(li) === l));
-        favSection.hidden = !favList.children.length;
+        favSection.hidden = ![...favList.children].some(li => !li.hidden);
         // The sort menu sits beside the topmost heading.
         (favSection.hidden ? list : favList).previousElementSibling.append(sortLabel);
       }, animate);
@@ -728,7 +736,7 @@
 
     function moveBy(li, step) {
       useShownOrder();
-      const items = [...li.parentElement.children];
+      const items = [...li.parentElement.children].filter(c => !c.hidden);
       const to = items.indexOf(li) + step;
       if (to < 0 || to >= items.length) return;
       rearrange(() => step < 0 ? items[to].before(li) : items[to].after(li));
@@ -827,6 +835,22 @@
       showDates();
       if (sortSelect.value === "uppdaterad") render();
     }
+
+    // Five quick taps on the heading Annat show or hide the secret cards, remembered in this browser.
+    const secrets = cards.filter(li => "secret" in li.dataset);
+    const showSecrets = on => { for (const li of secrets) li.hidden = !on; };
+    let shown = store.get("spel.hemligt", false), taps = 0, tapTimer;
+    showSecrets(shown);
+    document.getElementById("other-heading").addEventListener("click", () => {
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => taps = 0, 1500);
+      if (++taps < 5) return;
+      taps = 0;
+      shown = !shown;
+      store.set("spel.hemligt", shown);
+      showSecrets(shown);
+      render();
+    });
 
     showDates();
     render(false);
